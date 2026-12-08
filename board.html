@@ -176,7 +176,7 @@ a{color:inherit}
   <span class="sp"></span>
   <button class="hb" id="cardsBtn" type="button" aria-label="Open your Die Cards binder">▦<span class="t"> Cards</span> <b id="cardsN">0/150</b></button>
   <button class="hb" id="termBtn" type="button" aria-label="Open terminal (backtick key)">&gt;_<span class="t">Terminal</span><kbd>`</kbd></button>
-  <a class="hb hide-sm" href="fun.html">Fun site <span aria-hidden="true">↗</span></a>
+  <a class="hb hide-sm" href="arcade.html">Arcade <span aria-hidden="true">↗</span></a>
   <a class="hb" href="index.html">Classic<span class="t"> site</span> <span aria-hidden="true">↗</span></a>
   <a class="hb pri" href="assets/resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
 </header>
@@ -205,6 +205,7 @@ a{color:inherit}
 <script src="achievements.js"></script>
 <script src="cards.js"></script>
 <script src="chips.js"></script>
+<script src="offclock.js"></script>
 <script>
 (function(){
 'use strict';
@@ -598,7 +599,7 @@ function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspe
 const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
 function typing(){const a=document.activeElement;return a&&/INPUT|TEXTAREA/.test(a.tagName)}
 addEventListener('keydown',e=>{
-  if(window.LCChips&&LCChips.isOpen())return;if(window.LCCards&&LCCards.isOpen())return;if(diving)return;
+  if(window.LCChips&&LCChips.isOpen())return;if(window.LCCards&&LCCards.isOpen())return;if(window.LCPlay&&LCPlay.isOpen())return;if(diving)return;
   if((e.key==='`'||e.key==='~'||e.code==='Backquote')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();toggleTerm();return}
   if(e.key==='Escape'){if(term.classList.contains('open'))closeTerm();else closePanel();return}
   if(typing())return;
@@ -620,9 +621,9 @@ addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.client
 addEventListener('resize',resize);
 let helpFaded=false;function fadeHelp(){if(helpFaded)return;helpFaded=true;setTimeout(()=>$('#help').classList.add('fade'),5000)}
 
-/* ------------ content from the fun site ------------ */
+/* ------------ chip content (board-data.html) ------------ */
 let DOC=null;
-const ready=fetch('fun.html',{cache:'no-cache'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{DOC=new DOMParser().parseFromString(t,'text/html')}).catch(()=>{DOC=null});
+const ready=fetch('board-data.html',{cache:'no-cache'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{DOC=new DOMParser().parseFromString(t,'text/html')}).catch(()=>{DOC=null});
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const T_=el=>el?el.textContent.replace(/\s+/g,' ').trim():'';
 const img=el=>el?`<img src="${esc(el.getAttribute('src'))}" alt="${esc(el.getAttribute('alt')||'')}" loading="lazy">`:'';
@@ -644,7 +645,7 @@ const R_={
   timeline:q=>`<p class="meta" style="margin:0 0 14px">${esc(T_(q('#timeline .hint'))).replace('Scroll sideways (or click-and-drag) to move through each stop along the way.','Each stop along the way, oldest first.')}</p><div class="tl">`+
     [...q('#timeline').querySelectorAll('.ev')].map(e=>{const h=e.querySelector('h3'),org=h.querySelector('.org');return `<div class="ev"><div class="d">${esc(T_(e.querySelector('.bus')))}</div><h3>${esc(T_(h.firstChild))}</h3>${org?`<div class="org">${esc(T_(org))}</div>`:''}<p>${esc(T_(e.querySelector('p')))}</p></div>`}).join('')+'</div>',
   play:q=>`<p class="lede">${esc(T_(q('#play .play-intro')))}</p><p>This chip drives the LED matrix. That bouncing dot is a basketball.</p>
-    <div class="cta"><a class="pri" href="fun.html#play">Play basketball ↗</a><a href="fun.html#play">Aim trainer ↗</a></div>`,
+    <div class="cta"><a class="pri" href="#" data-play="hoops">Play basketball ▸</a><a href="#" data-play="aim">Aim trainer ▸</a></div>`,
   contact:q=>`<div class="pads">${[...q('footer').querySelectorAll('.pad')].map(p=>`<a href="${esc(p.getAttribute('href'))}"${/^https?:/.test(p.getAttribute('href'))?' target="_blank" rel="noopener"':''}><span>${esc(T_(p.querySelector('.mono')))}</span><b>${esc(T_(p.querySelector('b')))}</b></a>`).join('')}</div>`,
   resume:()=>`<p class="lede">Plug in for the full resume.</p><div class="cta"><a class="pri" href="assets/resume.pdf" target="_blank" rel="noopener">Open resume (PDF) ↗</a></div>`
 };
@@ -653,18 +654,19 @@ const panel=$('#panel');let openId=null;
 function openPanel(id){
   const c=byId[id];openId=id;panel.style.setProperty('--c',c.c);$('#pIcon').style.setProperty('--c',c.c);
   $('#pPart').textContent=`${c.part} · U${c.key}`;$('#pTitle').textContent=c.sec;
-  const full={home:'index.html#home',research:'index.html#research',experience:'index.html#experience',skills:'index.html#skills',timeline:'index.html#timeline',play:'fun.html#play',contact:'index.html#home',resume:'assets/resume.pdf'}[id];
-  $('#pFull').href=full;$('#pFull').target=id==='resume'?'_blank':'';
+  const full={home:'index.html#home',research:'index.html#research',experience:'index.html#experience',skills:'index.html#skills',timeline:'index.html#timeline',play:'#play',contact:'index.html#home',resume:'assets/resume.pdf'}[id];
+  $('#pFull').href=full;$('#pFull').target=id==='resume'?'_blank':'';$('#pFull').textContent=id==='play'?'Play the games ▸':id==='resume'?'Open the resume ↗':'Open this section on the classic site ↗';
   const body=$('#pBody');body.innerHTML='<p class="meta">Reading chip memory…</p>';
   ready.then(()=>{if(openId!==id)return;
     if(!DOC&&id!=='resume'){body.innerHTML=`<p>Couldn’t load this section here.</p><div class="cta"><a class="pri" href="${full}">Open it on the site ↗</a></div>`;return}
     try{body.innerHTML=R_[id](s=>DOC.querySelector(s))}catch(e){body.innerHTML=`<div class="cta"><a class="pri" href="${full}">Open it on the site ↗</a></div>`}
-    body.scrollTop=0;body.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',ev=>{ev.preventDefault();travel(a.dataset.go)}))});
+    body.scrollTop=0;body.querySelectorAll('[data-play]').forEach(a=>a.addEventListener('click',ev=>{ev.preventDefault();window.LCPlay&&LCPlay.open(a.dataset.play)}));body.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',ev=>{ev.preventDefault();travel(a.dataset.go)}))});
   const ph=$('#pHint');if(ph){ph.hidden=!(window.LCChips&&!LCChips.isOpen()&&atChip(id))}
   panel.classList.add('open');panel.setAttribute('aria-hidden','false');
 }
 function closePanel(silent){if(!panel.classList.contains('open'))return;panel.classList.remove('open');panel.setAttribute('aria-hidden','true');openId=null}
 $('#pClose').addEventListener('click',()=>closePanel());
+$('#pFull').addEventListener('click',e=>{if(openId==='play'){e.preventDefault();window.LCPlay&&LCPlay.open('hoops')}});
 $('#cardsBtn').addEventListener('click',()=>window.LCCards&&(LCCards.pending()?LCCards.openNext():LCCards.binder()));
 const cardsN=()=>{if(!window.LCCards)return;const n=LCCards.pending();$('#cardsN').textContent=LCCards.owned()+'/'+LCCards.total+(n?` · ${n} pack${n>1?'s':''}`:'')};cardsN();if(window.LCCards)LCCards.onChange(cardsN);
 $('#pNext').addEventListener('click',e=>{e.preventDefault();const i=ORDER.indexOf(openId||st.here||'home');travel(ORDER[(i+1)%ORDER.length])});
@@ -682,7 +684,7 @@ function closeTerm(){term.classList.remove('open');term.setAttribute('aria-hidde
 function toggleTerm(){term.classList.contains('open')?closeTerm():openTerm()}
 $('#termBtn').addEventListener('click',toggleTerm);$('#termClose').addEventListener('click',closeTerm);
 const CMD={
-  help:()=>print('<span class="p">lightspeed &lt;chip&gt;</span>  warp to a chip (also: warp, ls)\n<span class="p">go &lt;chip&gt;</span>          ride the traces there\n<span class="p">enter</span>               go inside the chip you’re parked on\n<span class="p">cards</span>               open your Die Cards binder\n<span class="p">game</span>                open the LC Arcade\n<span class="p">trophies</span>            open the trophy case\n<span class="p">chips</span>               list every chip\n<span class="p">whereami</span>  <span class="p">resume</span>  <span class="p">classic</span>  <span class="p">fun</span>  <span class="p">clear</span>  <span class="p">exit</span>\nchips: home research experience skills timeline play contact resume'),
+  help:()=>print('<span class="p">lightspeed &lt;chip&gt;</span>  warp to a chip (also: warp, ls)\n<span class="p">go &lt;chip&gt;</span>          ride the traces there\n<span class="p">enter</span>               go inside the chip you’re parked on\n<span class="p">cat &lt;chip&gt;</span>          print a chip’s contents here\n<span class="p">whoami</span>  <span class="p">education</span>  <span class="p">contact</span>  <span class="p">resume</span>\n<span class="p">play</span>                basketball and the aim trainer (also: hoops, aim)\n<span class="p">cards</span>               open your Die Cards binder\n<span class="p">game</span>                open the LC Arcade\n<span class="p">trophies</span>            open the trophy case\n<span class="p">chips</span>               list every chip\n<span class="p">whereami</span>  <span class="p">classic</span>  <span class="p">clear</span>  <span class="p">exit</span>\nchips: home research experience skills timeline play contact resume'),
   lightspeed:a=>{const id=ALIAS[(a||'').toLowerCase()];if(!id){print('lightspeed: pick a chip · try <span class="p">lightspeed skills</span>','d');return}print('engaging lightspeed → '+byId[id].sec,'d');window.LCAch&&LCAch.unlock('lightspeed');setTimeout(()=>{closeTerm();travel(id,true)},250)},
   go:a=>{const id=ALIAS[(a||'').toLowerCase()];if(!id){print('go: unknown chip','d');return}closeTerm();travel(id)},
   chips:()=>print(CHIPS.map(c=>`<span class="p">${('U'+c.key).padEnd(4)}</span>${c.id.padEnd(12)}${c.name}  ·  ${c.sec}`).join('\n')),
@@ -695,9 +697,26 @@ const CMD={
   cards:()=>{closeTerm();window.LCCards&&LCCards.binder()},
   game:()=>{print('inserting coin…','d');setTimeout(()=>{location.href='arcade.html'},300)},arcade:()=>{location.href='arcade.html'},
   trophies:()=>{print('opening the trophy case…','d');setTimeout(()=>{location.href='trophies.html'},250)},
-  classic:()=>{location.href='index.html'},fun:()=>{location.href='fun.html'},
+  classic:()=>{location.href='index.html'},
+  whoami:()=>need(q=>print(esc(T_(q('#home .lede'))+'\n\n'+T_(q('#home .bio'))))),
+  education:()=>need(q=>print(esc([...q('#home').querySelectorAll('.edu p')].map(T_).join('\n\n')))),
+  contact:()=>need(q=>print([...q('footer').querySelectorAll('.pad')].map(p=>esc(T_(p.querySelector('.mono')).padEnd(9))+'<a href="'+esc(p.getAttribute('href'))+'" target="_blank" rel="noopener" style="color:#7dffb0">'+esc(T_(p.querySelector('b')))+'</a>').join('\n'))),
+  cat:a=>{const id=ALIAS[(a||'').toLowerCase()];if(!id){print('cat: pick a chip · try <span class="p">cat research</span>','d');return}
+    need(q=>{const list=(root,item)=>[...q(root).querySelectorAll(item)];
+      const P={home:()=>CMD.whoami(),contact:()=>CMD.contact(),resume:()=>CMD.resume(),play:()=>{print(esc(T_(q('#play .play-intro'))));print('type <span class="p">play</span> to open the games','d')},
+        research:()=>print(list('#research','.proj').map(p=>'<span class="p">▸ '+esc(T_(p.querySelector('h3')))+'</span>\n  '+esc(T_(p.querySelector('.meta')))).join('\n')),
+        experience:()=>print(list('#experience','.role').map(p=>'<span class="p">▸ '+esc(T_(p.querySelector('h3')))+'</span>\n  '+esc(T_(p.querySelector('.meta')))).join('\n')),
+        skills:()=>print(list('#skills','.blk h3').map(h=>'<span class="p">'+esc(T_(h))+'</span>\n  '+esc(T_(h.nextElementSibling))).join('\n')),
+        timeline:()=>print(list('#timeline','.ev').map(e=>'<span class="p">'+esc(T_(e.querySelector('.bus'))).padEnd(12)+'</span>'+esc(T_(e.querySelector('h3').firstChild))).join('\n'))};
+      P[id]()})},
+  play:()=>{print('racking the balls…','d');setTimeout(()=>{closeTerm();window.LCPlay&&LCPlay.open('hoops')},200)},
+  hoops:()=>{closeTerm();window.LCPlay&&LCPlay.open('hoops')},
+  aim:()=>{closeTerm();window.LCPlay&&LCPlay.open('aim')},
+  sudo:()=>print('permission denied: tape-out needs sign-off','d'),
+
   clear:()=>{out.innerHTML=''},exit:()=>closeTerm()
-};CMD.binder=CMD.cards;CMD.warp=CMD.lightspeed;CMD.ls=CMD.lightspeed;CMD.cd=CMD.go;
+};function need(f){ready.then(()=>{if(!DOC){print('couldn’t read chip memory · try again in a moment','d');return}try{f(s=>DOC.querySelector(s))}catch(e){print('read error','d')}})}
+CMD.binder=CMD.cards;CMD.basketball=CMD.hoops;CMD.games=CMD.play;CMD.info=CMD.cat;CMD.warp=CMD.lightspeed;CMD.ls=CMD.lightspeed;CMD.cd=CMD.go;
 $('#termForm').addEventListener('submit',e=>{e.preventDefault();const v=inp.value.trim();inp.value='';if(!v)return;hist.push(v);hi=hist.length;print('<span class="p">$</span> '+esc(v));
   const [c,...a]=v.split(/\s+/);const f=CMD[c.toLowerCase()];f?f(a.join(' ')):(ALIAS[c.toLowerCase()]?CMD.lightspeed(c):print(esc(c)+': command not found · try help','d'))});
 inp.addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&hi>0){inp.value=hist[--hi];e.preventDefault()}else if(e.key==='ArrowDown'){hi=Math.min(hist.length,hi+1);inp.value=hist[hi]||'';e.preventDefault()}

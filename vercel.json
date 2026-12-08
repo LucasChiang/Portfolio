@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/fun.html", "destination": "/board.html", "permanent": false },
+    { "source": "/fun", "destination": "/board.html", "permanent": false }
+  ]
+}
