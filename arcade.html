@@ -143,11 +143,8 @@ button{font:inherit;color:inherit}
 .cab-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .cab-bar h2{margin:0;font:400 clamp(.75rem,2vw,1rem) var(--pixel);color:#fff}
 .cab-bar .st{margin-left:auto;font:500 .8rem var(--mono);color:var(--amber);font-variant-numeric:tabular-nums}
-.bezel{position:relative;padding:18px 18px 34px;border-radius:24px 24px 18px 18px;background:linear-gradient(180deg,#5a5246,#3f3a32 60%,#2c2924);
-  box-shadow:inset 0 0 0 3px #2a2620,inset 0 8px 0 rgba(255,255,255,.08),0 20px 60px rgba(0,0,0,.6),0 0 60px color-mix(in srgb,var(--c,#3ee8ff) 14%,transparent)}
-.bezel::before{content:"LC·VISION";position:absolute;left:22px;bottom:9px;font:400 10px Silkscreen,var(--pixel);letter-spacing:.18em;color:#b8ad96;opacity:.7}
-.bezel::after{content:"";position:absolute;right:24px;bottom:12px;width:8px;height:8px;border-radius:50%;background:#46f08f;box-shadow:0 0 8px #46f08f}
-.bezel .screen{box-shadow:inset 0 0 40px rgba(0,0,0,.9),0 0 0 6px #1d1b17}
+.bezel{position:relative;padding:0;border-radius:8px;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 70px color-mix(in srgb,var(--c,#3ee8ff) 16%,transparent)}
+.bezel .screen{border-radius:8px}
 .screen{position:relative;aspect-ratio:800/560;border-radius:14px;overflow:hidden;background:#000;box-shadow:inset 0 0 40px rgba(0,0,0,.9)}
 .screen canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.55));}
@@ -476,7 +473,7 @@ const api={status:s=>{$('#gStatus').textContent=s},sfx,over:(title,text,rec)=>{i
   setTimeout(()=>overlay(title,line,true),500)}};
 function overlay(title,text,isOver){const d=G[curId];$('#oTitle').textContent=title;$('#oText').textContent=text||'';$('#oKeys').innerHTML=isOver?'':d.keys.map(k=>`<span>${k}</span>`).join('');
   const B=$('#oBtns');B.innerHTML='';const b=document.createElement('button');b.className='btn';b.type='button';b.textContent=isOver?'PLAY AGAIN':(state==='paused'?'RESUME':'START');b.addEventListener('click',()=>{if(state==='paused'){state='play';$('#ovl').hidden=true;cv.focus()}else begin()});B.appendChild(b);
-  const m=document.createElement('button');m.className='btn alt';m.type='button';m.textContent='MENU';m.addEventListener('click',()=>show(SOLO.includes(curId)?'solo':'duo'));B.appendChild(m);
+  const m=document.createElement('button');m.className='btn alt';m.type='button';m.textContent='MENU';m.addEventListener('click',leaveGame);B.appendChild(m);
   $('#ovl').hidden=false;setTimeout(()=>b.focus({preventScroll:true}),30)}
 function fourDone(){if(curId!=='four')return;const n=(+ss.get('lc-four-streak')||0)+1;ss.set('lc-four-streak',n);
   if(n>=4&&store.get('lc-td')!=='1'){store.set('lc-td','1');if(window.LCAch)LCAch.unlock('connect4');setTimeout(()=>api.status('NEW CARTRIDGE UNLOCKED · CHECK SINGLE PLAYER'),700)}else if(n>=4&&window.LCAch)LCAch.unlock('connect4')}
@@ -485,6 +482,9 @@ function loop(now){raf=requestAnimationFrame(loop);if(!cur)return;let dt=Math.mi
 function openGame(id){if(id!=='four')ss.set('lc-four-streak',0);curId=id;const d=G[id];show('game');$('#gTitle').textContent=d.title.toUpperCase();$('#bezel').style.setProperty('--c',d.color);$('#ovl').style.setProperty('--c',d.color);
   $('#touchNote').hidden=!(coarse&&DUO.includes(id)&&id!=='four');fit();cur=Object.create(d);cur.init();state='ready';api.status('');overlay(d.title.toUpperCase(),d.desc,false);
   try{history.replaceState(null,'','#'+id)}catch(e){}}
+const cartArt={};
+function leaveGame(){const v=SOLO.includes(curId)?'solo':'duo';if(!curId||!window.LCEject||$('#vGame').hidden){show(v);return}state='menu';const d=G[curId];let img=null;try{img=$('#cv')}catch(e){}
+  LCEject($('#vGame .screen'),{color:d.color,title:d.title,art:cartArt[curId],img},()=>show(v))}
 function show(v){['home','list','game'].forEach(n=>$('#v'+n[0].toUpperCase()+n.slice(1)).hidden=n!==(v==='solo'||v==='duo'?'list':v));
   if(v!=='game'){state='menu';cur=null}
   if(v==='solo'||v==='duo')buildList(v);if(v==='home'){try{history.replaceState(null,'',location.pathname)}catch(e){}}window.scrollTo(0,0)}
@@ -492,7 +492,7 @@ function buildList(mode){const ids=mode==='solo'?SOLO:DUO;$('#listTitle').textCo
   const grid=$('#grid');grid.innerHTML='';grid.className='grid '+mode;ids.forEach(id=>{const d=G[id],best=store.get('lc-arcade-'+({paddle:'paddle',stars:'stars',snake:'snake',bricks:'bricks'})[id]);
     const b=document.createElement('button');b.className='cart';b.type='button';b.style.setProperty('--c',d.color);
     b.innerHTML=`<span class="notch"></span><div class="shot"><canvas width="400" height="280"></canvas></div>${best&&SOLO.includes(id)?`<span class="best">BEST ${best}</span>`:''}<div class="meta"><h3>${d.title}</h3><span class="d">${d.desc}</span><span class="ctl">${d.keys.join(' · ')}</span></div>`;
-    b.addEventListener('click',()=>{const c=b.querySelector('canvas');let art=null;try{art=c.toDataURL()}catch(e){}window.LCInsert?LCInsert(b,{color:d.color,title:d.title,art},()=>openGame(id)):openGame(id)});grid.appendChild(b);
+    b.addEventListener('click',()=>{const c=b.querySelector('canvas');let art=null;try{art=c.toDataURL()}catch(e){}cartArt[id]=art;window.LCInsert?LCInsert(b,{color:d.color,title:d.title,art,target:()=>$('#vGame .screen'),screenEl:()=>$('#cv')},()=>openGame(id)):openGame(id)});grid.appendChild(b);
     const c=b.querySelector('canvas'),x=c.getContext('2d');x.scale(400/W,280/H);const inst=Object.create(d);inst.init();const k=new Set();const quiet={status(){},sfx(){},over(){}};
     try{for(let i=0;i<({kart:200,hockey:40,trails:90,snake:400,stars:30,paddle:50,paddle2:50,bricks:1,four:1})[id];i++){if(id==='kart'){k.add('KeyW');k.add('ArrowUp');if(i%7<2)k.add('KeyD');else k.delete('KeyD')}inst.step(k,quiet)}
       if(id==='four'){[[3,1],[3,2],[4,1],[2,2],[4,2],[5,1]].forEach(([c,p],i)=>{let r=5;while(inst.b[r][c])r--;inst.b[r][c]=p})}inst.draw(x)}catch(e){}});
@@ -530,11 +530,11 @@ function tdCart(){const on=store.get('lc-td')==='1',seen=store.get('lc-td-seen')
 document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>show(b.dataset.mode)));
 document.querySelectorAll('[data-nav="home"]').forEach(b=>b.addEventListener('click',()=>show('home')));
 $('#homeLink').addEventListener('click',e=>{e.preventDefault();show('home')});
-$('#gBack').addEventListener('click',()=>show(SOLO.includes(curId)?'solo':'duo'));
+$('#gBack').addEventListener('click',leaveGame);
 const GAMEKEYS=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space']);
 addEventListener('keydown',e=>{if($('#vGame').hidden)return;
-  if(e.code==='Escape'||e.code==='KeyP'){if(state==='play'){state='paused';overlay('PAUSED','',false);e.preventDefault()}else if(e.code==='Escape'&&state!=='play')show(SOLO.includes(curId)?'solo':'duo');return}
-  if(e.code==='KeyM'&&state!=='play'){show(SOLO.includes(curId)?'solo':'duo');return}
+  if(e.code==='Escape'||e.code==='KeyP'){if(state==='play'){state='paused';overlay('PAUSED','',false);e.preventDefault()}else if(e.code==='Escape'&&state!=='play')leaveGame();return}
+  if(e.code==='KeyM'&&state!=='play'){leaveGame();return}
   const onMenuBtn=document.activeElement&&document.activeElement.classList.contains('alt');
   if((state==='ready'||state==='over'||state==='paused')&&(e.code==='Space'||e.code==='Enter')){if(onMenuBtn)return;e.preventDefault();if(state==='paused'){state='play';$('#ovl').hidden=true}else begin();return}
   if(GAMEKEYS.has(e.code))e.preventDefault();
