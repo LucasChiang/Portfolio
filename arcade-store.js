@@ -118,7 +118,7 @@ function draw(){if(!bg)bg=buildBg();g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0
   for(const d of dust){d.y-=reduce?0:d.v/20;d.x+=Math.sin(t+d.p)*.2;if(d.y<0){d.y=H;d.x=Math.random()*W}g.fillStyle='rgba(230,240,220,.10)';g.fillRect(d.x,d.y,2,2)}
   return n}
 function fit(){const d=Math.min(devicePixelRatio||1,2),r=cv.getBoundingClientRect(),w=Math.round((r.width||W)*d);if(cv.width!==w){cv.width=w;cv.height=Math.round(w*H/W);bg=null}g=cv.getContext('2d')}
-function updateSub(n){const L=ACH();if(!sub||!L.length)return;sub.textContent=n?`${n} of ${L.length} arcade trophies dug out of the junk.`:'Junk the shop never got around to fixing. Win in the arcade and something shiny turns up in here.'}
+function updateSub(n){const L=ACH();if(!sub||!L.length)return;sub.textContent=n?`${n} of ${L.length} arcade trophies dug out of the junk.`:''}
 let last=0,shown=-1;
 function frame(now){if(!on)return;requestAnimationFrame(frame);if(now-last<50)return;last=now;t=now/1000;const n=draw();if(n!==shown){shown=n;updateSub(n)}}
 function start(){if(on)return;on=true;fit();requestAnimationFrame(frame)}
