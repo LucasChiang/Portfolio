@@ -19,9 +19,46 @@ html{scroll-behavior:auto}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}button{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* preflight loader */
+#boot{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#10132a,#04050b 70%);transition:opacity .45s,visibility .45s;animation:bootOut .4s 8s forwards}
+@keyframes bootOut{to{opacity:0;visibility:hidden}}
+#boot.gone{opacity:0;visibility:hidden;pointer-events:none}
+#boot .in{width:min(360px,86vw);text-align:center}
+#boot svg{width:44px;height:72px;display:block;margin:0 auto 10px;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+#boot .fl{transform-origin:22px 56px;animation:fl .18s ease-in-out infinite alternate}
+@keyframes fl{to{transform:scaleY(1.35)}}
+#boot .cd{font:700 13px Unbounded,sans-serif;letter-spacing:.16em;color:var(--fire);margin:0 0 4px}
+#boot .ck{font:500 13px Figtree,sans-serif;color:var(--mute);min-height:20px;margin:0}
+#boot .bar{height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin:14px 0 18px}
+#boot .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7a33,#ffb15c);animation:fill 2.1s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes fill{to{width:100%}}
+#boot .warn{font:500 12px/1.5 Figtree,sans-serif;color:#c9cfdd;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;text-align:left}
+#boot .warn b{color:#ffcf8a}
+#boot .row{display:flex;gap:8px;justify-content:center}
+#boot button{font:600 12px Figtree,sans-serif;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+#boot button.go{background:var(--fire);border-color:var(--fire);color:#1a0b02}
+#boot button:focus-visible{outline:2px solid var(--time);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#boot svg,#boot .fl{animation:none}}
 </style>
 </head>
 <body>
+<div id="boot" role="dialog" aria-modal="true" aria-labelledby="bootT"><div class="in">
+ <svg viewBox="0 0 44 72" aria-hidden="true"><path class="fl" d="M17 54 Q22 70 27 54Z" fill="#ff7a33"/><path d="M22 2 C31 12 32 28 30 52 H14 C12 28 13 12 22 2Z" fill="#eef1f7"/><circle cx="22" cy="24" r="4.5" fill="#0b1630" stroke="#9aa3b8" stroke-width="1.5"/><path d="M14 40 L6 54 L14 52Z M30 40 L38 54 L30 52Z" fill="#ff6a33"/><rect x="14" y="44" width="16" height="3" fill="#ff6a33"/></svg>
+ <p class="cd" id="bootT">T-3</p><p class="ck" id="bootCk">Fuel: full</p>
+ <div class="bar"><i></i></div>
+ <p class="warn"><b>Photosensitivity warning:</b> this site has fast motion, blur and brief flashes of light during warps. If that bothers you, pick calm mode.</p>
+ <div class="row"><button type="button" class="go" id="bootGo">Launch</button><button type="button" id="bootCalm">Calm mode</button></div>
+</div></div>
+<script>(function(){var b=document.getElementById('boot'),cd=document.getElementById('bootT'),ck=document.getElementById('bootCk'),calm=document.getElementById('bootCalm'),
+ steps=[['T-3','Fuel: full'],['T-2','Navigation: locked'],['T-1','Comms: online'],['LIFTOFF','All systems go']],i=0,done=false;
+ function out(){if(done)return;done=true;b.classList.add('gone');setTimeout(function(){b.remove()},500)}
+ var iv=setInterval(function(){i++;if(i<steps.length){cd.textContent=steps[i][0];ck.textContent=steps[i][1]}else{clearInterval(iv);ready?setTimeout(out,300):addEventListener('load',function(){setTimeout(out,300)})}},550);var ready=document.readyState==='complete';addEventListener('load',function(){ready=true});
+ document.getElementById('bootGo').onclick=out;
+ calm.onclick=function(){try{localStorage.setItem('lc-calm','1')}catch(e){}window.__calm=true;out()};
+ try{if(localStorage.getItem('lc-calm')==='1'){calm.textContent='Calm mode on · turn off';calm.onclick=function(){try{localStorage.removeItem('lc-calm')}catch(e){}location.reload()}}}catch(e){}
+ addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Enter')out()},{once:true});})();</script>
 <style>
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;transition:filter .5s}
 body.rw #gl{filter:saturate(.55) hue-rotate(-25deg) contrast(1.08)}
@@ -218,7 +255,7 @@ const D=[
 ];
 const YMAX=D[D.length-1].y;
 const $=s=>document.querySelector(s);
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;try{if(localStorage.getItem('lc-calm')==='1')reduce=true}catch(e){}if(window.__calm)reduce=true;{const c=document.getElementById('bootCalm');if(c)c.addEventListener('click',()=>{reduce=true})}
 const list=$('#destList');
 list.innerHTML=D.map((d,i)=>`<button type="button" class="dest" data-i="${i}" style="--b:radial-gradient(circle at 35% 30%,#fff 0,${d.col} 35%,#111 120%);--g:${d.glow}55"><i></i><span><b>${d.name}</b><span>${d.sub}</span></span></button>`).join('');
 const card=$('#card');let cardI=-1;
