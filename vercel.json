@@ -1,6 +1,19 @@
 {
   "redirects": [
-    { "source": "/fun.html", "destination": "/board.html", "permanent": false },
-    { "source": "/fun", "destination": "/board.html", "permanent": false }
+    {
+      "source": "/fun.html",
+      "destination": "/board.html",
+      "permanent": false
+    },
+    {
+      "source": "/fun",
+      "destination": "/board.html",
+      "permanent": false
+    },
+    {
+      "source": "/board-data.html",
+      "destination": "/board.html",
+      "permanent": false
+    }
   ]
 }

@@ -68,7 +68,7 @@ const stl=document.createElement('style');stl.textContent=css;document.head.appe
 const root=document.createElement('section');root.id='lcDie';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-label','Inside the chip');
 root.innerHTML=`<canvas class="die-bg" aria-hidden="true"></canvas><div class="die-ui">
  <div class="die-top"><div class="die-id"><div class="part" id="dPart"></div><h2 id="dName"></h2><div class="sec" id="dSec"></div></div>
-  <div class="die-btns"><button class="db" type="button" data-a="read">Read section</button><button class="db" type="button" data-a="cards"><span class="t">Cards </span><span id="dCards">0/150</span></button><button class="db" type="button" data-a="exit">Exit chip <span class="t">⎋</span></button></div></div>
+  <div class="die-btns"><button class="db" type="button" data-a="read" id="dRead">Read section</button><button class="db" type="button" data-a="cards"><span class="t">Cards </span><span id="dCards">0/150</span></button><button class="db" type="button" data-a="exit">Exit chip <span class="t">⎋</span></button></div></div>
  <div class="die-core"><div class="core-frame" id="dFrame"><span class="core-lab" id="dLab"></span><span class="cn tl"></span><span class="cn tr"></span><span class="cn bl"></span><span class="cn br"></span>
    <canvas id="dGame" aria-label="Minigame"></canvas>
    <div class="g-ovl" id="dOvl"><div class="g-card"><div class="g-tag" id="gTag">Minigame</div><h3 id="gTitle"></h3><p id="gHow"></p><ul class="g-keys" id="gKeys"></ul><div class="g-res" id="gRes" hidden></div>
@@ -378,7 +378,7 @@ function intro(res){lastRes=res||null;
   first=first||play;
   if(cur==='resume')btn('Open resume (PDF) ↗','',()=>window.open('assets/resume.pdf','_blank','noopener'));
   if(def.extra==='binder'&&window.LCCards)btn('Open binder','',()=>LCCards.binder());
-  btn('Read section instead','',()=>hooks&&hooks.read(cur));
+  if(hooks&&hooks.read)btn('Read section instead','',()=>hooks.read(cur));
   const best=store.get(bestKey(cur));$('#gBest').textContent=(best?`Best: ${best} · `:'')+(cur==='play'?'I collect trading cards, so this board has a set of its own: 150 LC-2030 Die Cards (and a couple nobody has seen). Each win earns one pack.':'Each win earns one pack of LC-2030 Die Cards.');
   $('#dOvl').hidden=false;setTimeout(()=>first.focus({preventScroll:true}),50);
   drawIdle();
@@ -413,7 +413,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)ret
 addEventListener('resize',()=>{if(root.hidden)return;bgCache=drawDie(cur);reveal=1;paintBg();if(state!=='play')drawIdle();else sizeGame()});
 
 function open(id,h){
-  cur=id;hooks=h;const c=CHIP[id];root.style.setProperty('--dc',c.c);
+  cur=id;hooks=h;{const rb=document.getElementById('dRead');if(rb)rb.hidden=!(h&&h.read)}const c=CHIP[id];root.style.setProperty('--dc',c.c);
   $('#dPart').textContent=`LC-2030 · ${c.u} · ${c.tag}`;$('#dName').textContent=c.name;$('#dSec').textContent=c.sec;$('#dLab').textContent=`${c.u} · core region`;
   cardsCount();root.hidden=false;root.classList.remove('leaving');root.classList.add('entering');setTimeout(()=>root.classList.remove('entering'),1000);
   bgCache=drawDie(id);reveal=reduce()?1:0;paintBg();
