@@ -96,7 +96,9 @@ body.rw #gl{filter:saturate(.55) hue-rotate(-25deg) contrast(1.08)}
 .dest b{display:block;font-weight:600;font-size:15px;line-height:1.2}
 .dest span{display:block;font-size:13px;color:var(--mute);line-height:1.25}
 .dest.on i{outline:2px solid rgba(255,255,255,.7);outline-offset:3px}
-@media(max-width:760px){#rail{top:64px;bottom:auto;max-height:70vh;width:min(300px,86vw);background:rgba(8,10,20,.94);border:1px solid var(--line);border-radius:18px;padding:10px;transform:translateX(-112%);transition:transform .3s}#rail.open{transform:none}}
+@media(max-width:760px){#rail{top:62px;bottom:auto;max-height:calc(100vh - 62px - 30vh - 80px);max-height:calc(100dvh - 62px - 30vh - 80px);width:min(232px,72vw);gap:1px;background:rgba(8,10,20,.94);border:1px solid var(--line);border-radius:16px;padding:6px;transform:translateX(-112%);transition:transform .3s}#rail.open{transform:none}
+ #rail h2{font-size:11px;margin:2px 0 2px 6px}.dest{grid-template-columns:20px minmax(0,1fr);gap:8px;padding:5px 8px 5px 6px;border-radius:10px;min-height:40px}
+ .dest i{width:18px;height:18px}.dest b{font-size:13.5px}.dest span{font-size:11.5px}.dest.on i{outline-offset:2px}}
 </style>
 <nav id="rail" aria-label="Destinations"><h2>Destinations · pick one to warp there</h2><div id="destList"></div></nav>
 
@@ -115,7 +117,13 @@ body.rw #gl{filter:saturate(.55) hue-rotate(-25deg) contrast(1.08)}
 #card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #card .row .landB{background:linear-gradient(180deg,#ffb15c,#ff7a33);color:#1b0b02;border:0}
 #card .row a,#card .row button{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);text-decoration:none;cursor:pointer;font-weight:600;font-size:14px}
-@media(max-width:760px){#card{top:auto;bottom:80px;right:10px;left:10px;width:auto;max-height:36vh;padding:14px 16px}}
+@media(max-width:760px){#card{top:auto;bottom:66px;right:10px;left:10px;width:auto;max-height:30vh;padding:10px 14px;border-radius:16px}
+ #card .k{font-size:11px}#card h3{font-size:15px;margin:4px 0 2px}#card .m{font-size:11.5px;margin:0 0 4px}
+ #card p,#card ul{font-size:13px;line-height:1.4;margin:0 0 4px}#card p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}#card p+p{display:none}
+ #card ul li:nth-child(n+3){display:none}#card .tags{display:none}
+ #card .row{margin-top:6px;gap:6px}#card .row a,#card .row button{min-height:34px;padding:0 12px;font-size:13px}}
+.hintM{display:none}html.flip .hintM{display:inline}html.flip .hintD{display:none}
+html.flip,html.flip body{overscroll-behavior-y:none}
 </style>
 <article id="card" class="hide" aria-live="polite"></article>
 
@@ -128,7 +136,7 @@ body.rw #gl{filter:saturate(.55) hue-rotate(-25deg) contrast(1.08)}
 #hero .go b::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;margin-left:-2px;border-radius:2px;background:var(--ink);animation:wheel 1.6s infinite}
 @keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(10px);opacity:0}100%{opacity:0}}
 </style>
-<div id="hero"><h1>Lucas Chiang</h1><p>Electrical engineering student at Purdue building low-power systems, thin-film devices, and chip-scale platforms.</p><span class="go"><b></b>Scroll to launch</span></div>
+<div id="hero"><h1>Lucas Chiang</h1><p>Electrical engineering student at Purdue building low-power systems, thin-film devices, and chip-scale platforms.</p><span class="go"><b></b><span class="hintD">Scroll to launch</span><span class="hintM">Swipe down to launch</span></span></div>
 
 <style>
 .gauges{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:15;display:flex;gap:18px;align-items:center;padding:10px 18px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(8px);font-size:14px;white-space:nowrap}
@@ -265,8 +273,11 @@ card.addEventListener('click',e=>{const l=e.target.closest('[data-land]');if(l&&
 
 /* scroll track: one screen of travel per 100 units */
 const track=$('#track');function trackH(){track.style.height=(innerHeight+YMAX*innerHeight*0.012)+'px'}trackH();
-const scrollFor=y=>y/YMAX*(document.documentElement.scrollHeight-innerHeight);
-const yFor=()=>{const m=document.documentElement.scrollHeight-innerHeight;return m>0?scrollY/m*YMAX:0};
+// on phones the flight runs the other way: drag your thumb down and the rocket climbs (page starts at the bottom)
+const FLIP=matchMedia('(max-width:760px) and (pointer:coarse)').matches;
+const scrollFor=y=>{const m=document.documentElement.scrollHeight-innerHeight;return FLIP?m-y/YMAX*m:y/YMAX*m};
+const yFor=()=>{const m=document.documentElement.scrollHeight-innerHeight;if(m<=0)return 0;const sy=Math.max(0,Math.min(m,scrollY));return (FLIP?m-sy:sy)/m*YMAX};
+if(FLIP){document.documentElement.classList.add('flip');try{history.scrollRestoration='manual'}catch(e){}const toStart=()=>{if(scrollY<20||yFor()<.5)scrollTo(0,document.documentElement.scrollHeight)};scrollTo(0,document.documentElement.scrollHeight);addEventListener('load',()=>setTimeout(toStart,30));addEventListener('pageshow',e=>{if(e.persisted)return;setTimeout(toStart,30)})}
 
 /* nav toggle (phones) */
 $('#navT').addEventListener('click',()=>{const o=$('#rail').classList.toggle('open');$('#navT').setAttribute('aria-expanded',o)});
@@ -542,7 +553,7 @@ let AC=null;function sfx(kind){try{if(localStorage.getItem('lc-mute')==='1')retu
     const len=AC.sampleRate*.5,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);const sn=AC.createBufferSource(),f=AC.createBiquadFilter(),g2=AC.createGain();f.type='lowpass';f.frequency.value=900;g2.gain.value=.5;sn.buffer=b;sn.connect(f);f.connect(g2);g2.connect(out);sn.start(n)}
   else{for(let i=0;i<9;i++){const o=AC.createOscillator(),g=AC.createGain(),t0=n+i*.07+Math.random()*.03;o.type='square';o.frequency.setValueAtTime(200+Math.random()*1800,t0);g.gain.setValueAtTime(.05,t0);g.gain.setValueAtTime(0,t0+.04+Math.random()*.03);o.connect(g);g.connect(out);o.start(t0);o.stop(t0+.12)}}}catch(e){}}
 function warpTo(i,after){if(typeof LS!=='undefined'&&(LS.L>0||LS.dir)){LS.next=i;takeOff();return}$('#rail').classList.remove('open');$('#navT').setAttribute('aria-expanded','false');const to=scrollFor(D[i].y),from=scrollY;if(Math.abs(to-from)<4){showCard(i);after&&after();return}
-  if(reduce){scrollTo(0,to);showCard(i);after&&setTimeout(after,50);return}if(to>from){vapor.k=1;sfx('boom')}else{sfx('glitch')}warping={after,from,to,dir:Math.sign(to-from),t:0,dur:1.3+Math.min(1.2,Math.abs(D[i].y-yFor())/YMAX*1.6),i}}
+  if(reduce){scrollTo(0,to);showCard(i);after&&setTimeout(after,50);return}const fwd=D[i].y>yFor();if(fwd){vapor.k=1;sfx('boom')}else{sfx('glitch')}warping={after,from,to,dir:fwd?1:-1,t:0,dur:1.3+Math.min(1.2,Math.abs(D[i].y-yFor())/YMAX*1.6),i}}
 list.addEventListener('click',e=>{const b=e.target.closest('.dest');if(b)warpTo(+b.dataset.i)});
 function drawFx(){const w=innerWidth,h=innerHeight;if(fx.width!==w||fx.height!==h){fx.width=w;fx.height=h}fxc.clearRect(0,0,w,h);
   if(glitchK>.01){const g=glitchK,sc=cv.width/w;
@@ -686,7 +697,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   // camera trails slightly, frames rocket and the current world
   const nearI=D.reduce((b,d,i)=>Math.abs(d.y-yS)<Math.abs(D[b].y-yS)?i:b,0);
   // camera is locked to the flight path, so the rocket always sits in the middle of the screen
-  const narrow=innerWidth<760;camPos.set(0,yS+1.2,narrow?58:40);look.set(0,yS-.2,0);
+  const narrow=innerWidth<760;camPos.set(0,yS+1.2-(narrow?3.2:0),narrow?58:40);look.set(0,yS-.2-(narrow?3.2:0),0);
   if(L>0){const sp=LS.spot,e=L*L*(3-2*L),gate=D[LS.i].id==='deep',side=narrow?0:(gate?21:6.5),lc=tmp.copy(sp).add(V3(side,gate?11:3.6,0)),pc=tmpB.copy(sp).add(V3(side*.4,gate?12:7,(narrow?36:26)+(gate?30:0)));
     camPos.lerp(pc,e);look.lerp(lc,e)}
   glitchK=warpDir<0?warp:Math.max(0,glitchK-dt*3);if(!warping&&warp<.02)warpDir=0;
