@@ -384,6 +384,10 @@ function intro(res){lastRes=res||null;
   drawIdle();
 }
 function drawIdle(){sizeGame();gridBg(gx);const c=CHIP[cur];T(gx,c.tag,LW/2,LH/2+20,{s:120,w:800,f:F.disp,a:'center',c:c.c+'14'})}
+// built-in data so the chip games work on any page, even without hooks from the host
+const DEF={roles:()=>[['SoCET','STARS Chip Design'],['Orbital','Propulsion DAQ'],['UMBC','Wearable Electronics'],['Towson','Thin Films Intern'],['GMU · NASA','Data Science Intern'],['Swim','Swim Instructor'],['FTC 18996','Design & Outreach'],['River Hill','Student Leadership']].map(([k,d])=>({k,d,full:k+' — '+d})),
+  stops:()=>[['Sep 2020','Design & Outreach Leader'],['Sep 2022','Student Leadership Begins'],['Jun 2023','Swim Instructor'],['Summer 2024','NASA Research Intern'],['Jul 2025','Wearable Thermoelectrics'],['Jul 2025','CMO Thin Film Research'],['Aug 2026','Purdue SoCET'],['Sept 2026','Purdue Orbital']].map(([d,t])=>({d,t})),
+  contacts:()=>[{k:'PHONE',v:'+1 (410) 782-1941'},{k:'EMAIL',v:'chian158@purdue.edu'},{k:'LINKEDIN',v:'in/lucas-chiang'}]};
 function start(){
   const def=GAMES[cur];ended=false;kbUsed=false;
   const api={color:CHIP[cur].c,pointerFine,kb:()=>kbUsed,sfx,
@@ -392,7 +396,7 @@ function start(){
       if(win&&window.LCCards){const c=CHIP[cur];LCCards.grant(cur,`${c.u} · ${c.tag}`,c.c)}
       if(win&&score!=null){const k=bestKey(cur),prev=store.get(k);const pv=prev?parseFloat(prev):null;if(pv==null||(lowerBetter?score<pv:score>pv))store.set(k,score+(unit||''))}
       setTimeout(()=>intro({win,head,detail}),250)},
-    roles:()=>hooks.roles(),stops:()=>hooks.stops(),contacts:()=>hooks.contacts()};
+    roles:()=>hooks&&hooks.roles?hooks.roles():DEF.roles(),stops:()=>hooks&&hooks.stops?hooks.stops():DEF.stops(),contacts:()=>hooks&&hooks.contacts?hooks.contacts():DEF.contacts()};
   G=def.make(api);state='play';$('#dOvl').hidden=true;sizeGame();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
 function loop(now){if(state!=='play')return;const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden&&!(window.LCCards&&LCCards.isOpen())){G.update(dt);if(state==='play'||ended)G.draw(gx,now/1000)}raf=requestAnimationFrame(loop)}
